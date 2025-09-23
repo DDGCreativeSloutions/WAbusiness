@@ -117,7 +117,7 @@ export async function GET(
         const contactsData = [
           ['Contacts'],
           ['Name', 'Phone'],
-          ...campaign.contacts.map(contact => [contact.name, contact.phone])
+          ...campaign.contacts.map((contact: { name: string; phone: string }) => [contact.name, contact.phone])
         ]
         const contactsSheet = XLSX.utils.aoa_to_sheet(contactsData)
         XLSX.utils.book_append_sheet(workbook, contactsSheet, 'Contacts')
