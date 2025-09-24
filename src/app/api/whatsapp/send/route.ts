@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     const submission = campaign.submissions[0]
 
     // Simulate WhatsApp message sending
-    const messages: WhatsAppMessage[] = campaign.contacts.map(contact => ({
+    const messages: WhatsAppMessage[] = campaign.contacts.map((contact: { phone: string }) => ({
       to: contact.phone,
       message: submission.message,
       url: submission.url || undefined,
