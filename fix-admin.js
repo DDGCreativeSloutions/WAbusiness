@@ -1,5 +1,18 @@
+// Load environment variables from .env so Prisma can read DATABASE_URL
+require('dotenv').config()
 const { PrismaClient } = require('@prisma/client')
 const bcrypt = require('bcryptjs')
+
+// Basic validation to avoid confusing Prisma errors when DATABASE_URL is missing
+const dbUrl = process.env.DATABASE_URL
+if (!dbUrl) {
+  console.error('\nError: DATABASE_URL is not set in your environment.\nPlease add a valid DATABASE_URL to your .env file.\n')
+  process.exit(1)
+}
+if (dbUrl.includes('your-postgresql-connection-string-here')) {
+  console.error('\nError: DATABASE_URL in .env appears to be the placeholder value.\nReplace it with your actual PostgreSQL connection string.\n')
+  process.exit(1)
+}
 
 const prisma = new PrismaClient()
 
