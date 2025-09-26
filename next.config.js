@@ -38,7 +38,6 @@ const nextConfig = {
   // Environment variables validation
   env: {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL,
-    NODE_ENV: process.env.NODE_ENV,
   },
 
   // Experimental features for better performance
