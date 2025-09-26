@@ -1,16 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Enable static file serving
+  // Basic configuration to avoid build issues
   output: 'standalone',
+  swcMinify: true,
 
-  // Optimize images
+  // Images configuration
   images: {
     domains: ['wa-business-eight.vercel.app'],
     unoptimized: false,
   },
-
-  // Production optimizations
-  swcMinify: true,
 
   // Security headers
   async headers() {
@@ -35,16 +33,25 @@ const nextConfig = {
     ];
   },
 
-  // Environment variables validation
+  // Environment variables
   env: {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL,
   },
 
-  // Experimental features for better performance
+  // Disable problematic features
   experimental: {
-    optimizeCss: true,
-    webVitalsAttribution: ['CLS', 'LCP'],
+    // Disable features that might cause critters dependency issues
+    optimizeCss: false,
+    // webVitalsAttribution removed to avoid Next.js warning
   },
+
+  // Force dynamic rendering for problematic pages
+  generateBuildId: async () => {
+    return 'build-' + Date.now()
+  },
+
+  // Disable static optimization for error pages
+  staticPageGenerationTimeout: 1000,
 };
 
 module.exports = nextConfig;

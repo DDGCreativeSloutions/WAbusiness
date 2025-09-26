@@ -169,7 +169,7 @@ This application is configured for deployment on Vercel, but can also be deploye
 
 ```env
 # Database - UPDATE THIS WITH YOUR PRODUCTION DATABASE URL
-DATABASE_URL="postgresql://username:password@host:port/database"
+DATABASE_URL="postgresql://username:password@host:port/database?sslmode=require"
 
 # NextAuth Configuration
 NEXTAUTH_SECRET="dhSlYrm/AKNSFUnmN/QkL6YExikbafoNIPg9K+Zx7rQ="
@@ -184,6 +184,169 @@ NODE_ENV="production"
 - Update `NEXTAUTH_URL` with your actual production domain
 - Keep `NEXTAUTH_SECRET` as is (already configured)
 - Never commit real database credentials to version control
+
+### 2. Prisma Production Setup Guide
+
+#### Step 1: Choose Your Database Provider
+
+**Option A: Prisma Accelerate (Recommended - You're using this!)**
+1. Go to https://console.prisma.io/
+2. Login to your account
+3. Navigate to your project
+4. Go to "Data Platform" → "Accelerate"
+5. Copy the DATABASE_URL with API key
+
+**Option B: Vercel Postgres**
+1. Go to your Vercel dashboard
+2. Navigate to your project → Storage → Postgres
+3. Create a new database
+4. Copy the connection string
+
+**Option C: Supabase**
+1. Create account at supabase.com
+2. Create new project
+3. Go to Settings → Database → Connection string
+4. Copy the connection string
+
+**Option D: Railway**
+1. Create account at railway.app
+2. Create new PostgreSQL database
+3. Copy the connection string
+
+**Option E: Direct PostgreSQL**
+Use your own PostgreSQL instance with proper connection string.
+
+#### Step 2: Configure Environment Variables
+
+**In Vercel Dashboard:**
+1. Go to Project Settings → Environment Variables
+2. Add the following variables:
+
+```env
+DATABASE_URL="your-production-database-url"
+NEXTAUTH_SECRET="dhSlYrm/AKNSFUnmN/QkL6YExikbafoNIPg9K+Zx7rQ="
+NEXTAUTH_URL="https://your-domain.vercel.app"
+NODE_ENV="production"
+```
+
+#### Step 3: Database Schema Setup
+
+**Generate Prisma Client:**
+```bash
+npx prisma generate
+```
+
+**Push Schema to Production Database:**
+```bash
+npx prisma db push --accept-data-loss
+```
+
+**For Production with Migrations (Recommended):**
+```bash
+# Create migration
+npx prisma migrate dev --name init
+
+# Apply to production
+npx prisma migrate deploy
+```
+
+#### Step 4: Test Database Connection
+
+**Test Locally:**
+```bash
+# Test connection
+node -e "const { testDatabaseConnection } = require('./src/lib/prisma'); testDatabaseConnection();"
+```
+
+**Test in Production:**
+1. Deploy to Vercel
+2. Check function logs for database connection errors
+3. Test API endpoints that use database
+
+#### Step 5: Prisma Configuration for Production
+
+The application uses optimized Prisma configuration with support for both regular PostgreSQL and Prisma Accelerate:
+
+```typescript
+// Production features:
+- Connection pooling optimized for serverless
+- Error logging only in production
+- Query logging in development for debugging
+- Graceful connection handling
+- Automatic reconnection on failure
+- Prisma Accelerate support for enhanced performance
+```
+
+**Prisma Accelerate Benefits (What you're using):**
+- ⚡ **Global Database Cache**: Faster queries worldwide
+- 🔄 **Automatic Connection Management**: No connection pool issues
+- 📈 **Better Performance**: Optimized for serverless environments
+- 🛡️ **Built-in Security**: API key authentication
+- 🌍 **Edge Runtime Support**: Works with Vercel's edge functions
+```
+
+#### Step 6: Troubleshooting Database Issues
+
+**Common Issues:**
+
+1. **"Invalid credentials" Error:**
+   - Verify DATABASE_URL format
+   - Check username/password
+   - Ensure database allows remote connections
+
+2. **"Connection timeout" Error:**
+   - Add connection parameters to DATABASE_URL:
+   ```
+   ?connect_timeout=10&pool_timeout=20&socket_timeout=45
+   ```
+
+3. **"SSL connection error":**
+   - Add `?sslmode=require` to DATABASE_URL
+   - Verify SSL certificate configuration
+
+4. **"Database does not exist":**
+   - Run `npx prisma db push` to create schema
+   - Or run migrations: `npx prisma migrate deploy`
+
+**Debug Commands:**
+```bash
+# Check database status
+npx prisma studio
+
+# View current schema
+npx prisma format
+
+# Validate schema
+npx prisma validate
+
+# Reset database (WARNING: deletes all data)
+npx prisma db push --force-reset
+```
+
+#### Step 7: Production Optimization
+
+**Database Optimization:**
+- Connection pooling is automatically handled
+- Queries are optimized for serverless environments
+- Error handling prevents connection leaks
+
+**Monitoring:**
+- Check Vercel function logs for database errors
+- Monitor database performance in your provider dashboard
+- Set up alerts for connection failures
+
+#### Step 8: Backup and Recovery
+
+**Database Backups:**
+- Set up automated backups in your database provider
+- Test restore procedures regularly
+- Keep database schema under version control
+
+**Migration Strategy:**
+- Always test migrations in staging first
+- Use `prisma migrate dev` for development
+- Use `prisma migrate deploy` for production
+- Never use `--force` flags in production
 
 #### 2. Database Setup for Production
 
