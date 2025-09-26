@@ -159,20 +159,133 @@ The application uses the following main entities:
 
 ## Deployment
 
-### Environment Variables for Production
+### Production Deployment Guide
+
+This application is configured for deployment on Vercel, but can also be deployed to other platforms.
+
+#### 1. Environment Variables Setup
+
+**Required Environment Variables for Production:**
 
 ```env
-NEXTAUTH_SECRET=your-production-secret
-NEXTAUTH_URL=https://yourdomain.com
-DATABASE_URL="file:./prod.db"
+# Database - UPDATE THIS WITH YOUR PRODUCTION DATABASE URL
+DATABASE_URL="postgresql://username:password@host:port/database"
+
+# NextAuth Configuration
+NEXTAUTH_SECRET="dhSlYrm/AKNSFUnmN/QkL6YExikbafoNIPg9K+Zx7rQ="
+NEXTAUTH_URL="https://your-production-domain.vercel.app"
+
+# Node Environment
+NODE_ENV="production"
 ```
 
-### Build and Deploy
+**Important Notes:**
+- Replace `DATABASE_URL` with your actual PostgreSQL database connection string
+- Update `NEXTAUTH_URL` with your actual production domain
+- Keep `NEXTAUTH_SECRET` as is (already configured)
+- Never commit real database credentials to version control
+
+#### 2. Database Setup for Production
+
+**For Vercel Deployment:**
+1. Use a PostgreSQL database (recommended: Vercel Postgres, Supabase, or Railway)
+2. Update the `DATABASE_URL` in your Vercel dashboard
+3. Run database migrations: `npx prisma db push`
+
+**For Other Platforms:**
+1. Set up PostgreSQL database
+2. Update `DATABASE_URL` in your environment variables
+3. Run: `npx prisma generate && npx prisma db push`
+
+#### 3. Vercel Deployment
+
+**Automatic Deployment:**
+1. Connect your GitHub repository to Vercel
+2. Vercel will automatically detect Next.js and configure the build
+3. Set environment variables in Vercel dashboard:
+   - Go to Project Settings → Environment Variables
+   - Add all variables from the `.env` file
+
+**Manual Deployment:**
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel --prod
+```
+
+#### 4. Production Build
 
 ```bash
+# Build for production
 npm run build
+
+# Start production server
 npm start
 ```
+
+#### 5. Post-Deployment Steps
+
+1. **Create Admin User:**
+   ```bash
+   curl -X POST https://your-domain.vercel.app/api/admin/create \
+     -H "Content-Type: application/json" \
+     -d '{"email": "admin@yourdomain.com", "password": "your-secure-password"}'
+   ```
+
+2. **Test the Application:**
+   - Visit your production URL
+   - Test user registration and login
+   - Test file upload functionality
+   - Test admin approval workflow
+
+#### 6. Troubleshooting Production Issues
+
+**Common Issues and Solutions:**
+
+1. **Database Connection Errors:**
+   - Verify `DATABASE_URL` is correct
+   - Ensure database is accessible from production
+   - Check database credentials and permissions
+
+2. **Authentication Issues:**
+   - Verify `NEXTAUTH_URL` matches your production domain
+   - Check `NEXTAUTH_SECRET` is set correctly
+   - Ensure cookies are configured for production
+
+3. **Static File Issues:**
+   - Files in `/public` folder are served automatically
+   - Check file paths in your code
+   - Ensure proper MIME types are configured
+
+4. **Build Errors:**
+   - Check Node.js version compatibility
+   - Verify all dependencies are installed
+   - Review build logs in deployment platform
+
+#### 7. Environment-Specific Configurations
+
+**Development (.env.local):**
+```env
+NEXTAUTH_SECRET=dhSlYrm/AKNSFUnmN/QkL6YExikbafoNIPg9K+Zx7rQ=
+NEXTAUTH_URL=http://localhost:3000
+```
+
+**Production (.env):**
+```env
+DATABASE_URL="your-production-database-url"
+NEXTAUTH_SECRET="dhSlYrm/AKNSFUnmN/QkL6YExikbafoNIPg9K+Zx7rQ="
+NEXTAUTH_URL="https://your-production-domain.vercel.app"
+NODE_ENV="production"
+```
+
+#### 8. Monitoring and Logs
+
+- **Vercel**: Check function logs in Vercel dashboard
+- **Database**: Monitor database performance and errors
+- **Application**: Use browser dev tools for client-side errors
+- **Server**: Check server logs for API route errors
 
 ## Contributing
 

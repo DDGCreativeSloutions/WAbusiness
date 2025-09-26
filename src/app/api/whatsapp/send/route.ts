@@ -111,8 +111,24 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error("WhatsApp send error:", error)
+
+    // Log error details in production
+    if (process.env.NODE_ENV === 'production') {
+      console.error("Production error details:", {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        timestamp: new Date().toISOString(),
+        url: request.url,
+        method: request.method,
+      })
+    }
+
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: process.env.NODE_ENV === 'production'
+          ? "Internal server error"
+          : error instanceof Error ? error.message : "Unknown error"
+      },
       { status: 500 }
     )
   }
