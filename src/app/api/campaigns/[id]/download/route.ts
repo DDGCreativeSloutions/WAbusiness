@@ -128,7 +128,7 @@ export async function GET(
         const submissionsData = [
           ['Submissions'],
           ['Message', 'Status', 'Mode', 'Created At'],
-          ...campaign.submissions.map(submission => [
+          ...campaign.submissions.map((submission: { message: string; status: string; createdAt: Date }) => [
             submission.message,
             submission.status,
             'BULK', // Default mode since it's not in the schema

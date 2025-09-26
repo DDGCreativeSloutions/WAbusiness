@@ -76,7 +76,7 @@ export async function GET(
         const contactsData = [
           ['Contacts'],
           ['Name', 'Phone'],
-          ...campaign.contacts.map(contact => [contact.name, contact.phone])
+          ...campaign.contacts.map((contact: { name: string; phone: string }) => [contact.name, contact.phone])
         ]
         const contactsSheet = XLSX.utils.aoa_to_sheet(contactsData)
         XLSX.utils.book_append_sheet(workbook, contactsSheet, 'Contacts')
@@ -87,7 +87,7 @@ export async function GET(
         const submissionsData = [
           ['Submissions'],
           ['Message', 'Status', 'Mode', 'Created At'],
-          ...campaign.submissions.map(submission => [
+          ...campaign.submissions.map((submission: { message: string; status: string; createdAt: Date }) => [
             submission.message,
             submission.status,
             'BULK', // Default mode since we can't access it

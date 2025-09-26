@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "postinstall": "prisma generate",
     "lint": "eslint"
   },
   "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "prisma": "^5.20.0",
     "@auth/prisma-adapter": "^2.10.0",
     "@types/jszip": "^3.4.0",
     "@types/xlsx": "^0.0.35",
