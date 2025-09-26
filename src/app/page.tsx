@@ -257,7 +257,7 @@ export default function Home() {
                 <h3 className="text-2xl font-bold text-gray-900">Starter</h3>
                 <p className="mt-2 text-gray-600">Perfect for small businesses</p>
                 <div className="mt-4">
-                  <span className="text-4xl font-bold text-gray-900">₹399</span>
+                  <span className="text-4xl font-bold text-gray-900">₹599</span>
                   <span className="text-gray-600">/month</span>
                 </div>
                 <ul className="mt-6 space-y-4">
