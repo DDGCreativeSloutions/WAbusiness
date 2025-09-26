@@ -236,18 +236,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-8 text-center">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            Admin Setup
-          </h3>
-          <p className="text-gray-600">
-            To create an admin user, make a POST request to{" "}
-            <code className="bg-gray-100 px-2 py-1 rounded text-sm">
-              /api/admin/create
-            </code>{" "}
-            with email and password.
-          </p>
-        </div>
+        
       </div>
 
       {/* Pricing Section */}
@@ -445,7 +434,7 @@ export default function Home() {
 
           <div className="border-t border-gray-800 mt-12 pt-8 text-center">
             <p className="text-gray-400">
-              © 2024 WhatsApp Bulk Pro. All rights reserved.
+              © 2025 WhatsApp Bulk Pro. All rights reserved.
             </p>
           </div>
         </div>

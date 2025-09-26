@@ -13,13 +13,6 @@ interface DashboardNavProps {
   }
 }
 
-interface CreditInfo {
-  premiumSms: number
-  smsCredits: number
-  creditsUsed: number
-  voiceCredits: number
-  emailCredits: string
-}
 
 interface DashboardNavProps {
   user: {
@@ -28,21 +21,21 @@ interface DashboardNavProps {
     name: string
     role: string
   }
-  credits?: Partial<CreditInfo>
+  // credits?: Partial<CreditInfo>
   onSignOut?: () => void
 }
 
-export function DashboardNav({ user, credits, onSignOut }: DashboardNavProps) {
+export function DashboardNav({ user, onSignOut }: DashboardNavProps) {
   // Default credit values
-  const defaultCredits: CreditInfo = {
-    premiumSms: 0,
-    smsCredits: 92728,
-    creditsUsed: 0,
-    voiceCredits: 0,
-    emailCredits: "NA"
-  }
+  // const defaultCredits: CreditInfo = {
+  //   premiumSms: 0,
+  //   smsCredits: 92728,
+  //   creditsUsed: 0,
+  //   voiceCredits: 0,
+  //   emailCredits: "NA"
+  // }
 
-  const creditInfo = { ...defaultCredits, ...credits }
+  // const creditInfo = { ...defaultCredits, ...credits }
 
   const handleSignOut = () => {
     if (onSignOut) {
@@ -66,9 +59,6 @@ export function DashboardNav({ user, credits, onSignOut }: DashboardNavProps) {
           <div className="py-3">
             <div className="flex flex-wrap items-center justify-between text-sm">
               <div className="flex flex-wrap items-center space-x-4 space-y-1">
-                <span>Premium Promotional SMS: {creditInfo.premiumSms}</span>
-                <span>SMS Credits: {creditInfo.smsCredits.toLocaleString()}</span>
-                <span>Credits Used: {creditInfo.creditsUsed}</span>
                 <span>Username: {user.name || "Unknown"}</span>
                 <a
                   href="#"
@@ -79,8 +69,6 @@ export function DashboardNav({ user, credits, onSignOut }: DashboardNavProps) {
                 </a>
               </div>
               <div className="flex items-center space-x-4 mt-2 sm:mt-0">
-                <span>Voice Credits: {creditInfo.voiceCredits}</span>
-                <span>Email Credits: {creditInfo.emailCredits}</span>
                 <div className="flex items-center space-x-2">
                   <span>whatsapp</span>
                   <a
