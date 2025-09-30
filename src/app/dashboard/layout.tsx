@@ -27,7 +27,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
             {/* Menu Header */}
             <div className="bg-blue-100 border-l-4 border-blue-500 p-3 mb-3 rounded-r">
               <h3 className="font-semibold text-blue-800 text-sm">
-                Bulk WA Menu
+                Zapra Menu
               </h3>
             </div>
 
@@ -37,7 +37,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
                 <div className="bg-blue-500 text-white p-2 rounded text-sm hover:bg-blue-600 transition-colors">
                   <div className="flex items-center">
                     <span className="mr-2">📝</span>
-                    <span>Compose WA</span>
+                    <span>Compose Zapra</span>
                   </div>
                 </div>
               </Link>
@@ -46,7 +46,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
                 <div className="bg-gray-100 text-gray-700 p-2 rounded text-sm hover:bg-gray-200 cursor-pointer transition-colors">
                   <div className="flex items-center">
                     <span className="mr-2">📝</span>
-                    <span>Compose WA Bulk</span>
+                    <span>Compose Zapra Bulk</span>
                   </div>
                 </div>
               </Link>

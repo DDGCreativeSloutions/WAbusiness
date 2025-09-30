@@ -102,6 +102,39 @@ export async function POST(request: NextRequest) {
       data: { status: "SENT" }
     })
 
+    // Simulate some unsubscribes (for demonstration purposes)
+    // In real implementation, this would be handled by WhatsApp webhook
+    if (process.env.NODE_ENV !== 'production') {
+      const contactsToUnsubscribe = campaign.contacts.slice(0, Math.floor(campaign.contacts.length * 0.1)) // 10% unsubscribe rate
+      
+      for (const contact of contactsToUnsubscribe) {
+        try {
+          // Check if already unsubscribed
+          const existingUnsubscribe = await prisma.unsubscribedUser.findUnique({
+            where: {
+              phone_campaignId: {
+                phone: contact.phone,
+                campaignId: campaignId
+              }
+            }
+          })
+          
+          if (!existingUnsubscribe) {
+            await prisma.unsubscribedUser.create({
+              data: {
+                phone: contact.phone,
+                campaignId: campaignId,
+                submissionId: submission.id,
+                unsubscribedAt: new Date(Date.now() + Math.random() * 3600000) // Random time within an hour
+              }
+            })
+          }
+        } catch (error) {
+          console.error(`Failed to simulate unsubscribe for ${contact.phone}:`, error)
+        }
+      }
+    }
+
     return NextResponse.json({
       message: "WhatsApp messages sent successfully",
       sentCount: sentMessages.length,

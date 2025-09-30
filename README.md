@@ -1,4 +1,4 @@
-# Bulk WhatsApp Messaging Platform
+# Zapra- A Bulk WhatsApp Messaging Platform
 
 A comprehensive platform for creating and managing bulk WhatsApp campaigns with user authentication, admin approval workflow, and Excel file processing.
 

@@ -1,6 +1,6 @@
 // Site configuration constants
 export const SITE_CONFIG = {
-  name: "WhatsApp Bulk Pro",
+  name: "Zapra",
   tagline: "Bulk WhatsApp Messaging Platform",
   description: "Send personalized WhatsApp messages to thousands of contacts instantly. Upload your list, compose your message, and reach your audience with ease.",
   logo: "W"

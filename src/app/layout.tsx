@@ -14,8 +14,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WhatsApp Bulk Messaging Platform",
+  title: " Zapra- A Bulk WhatsAppMessaging Platform",
   description: "Send bulk WhatsApp messages with ease",
+  icons: {
+    icon: '/icon.png'
+  }
 };
 
 export default function RootLayout({
