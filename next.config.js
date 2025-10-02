@@ -50,6 +50,27 @@ const nextConfig = {
     return 'build-' + Date.now()
   },
 
+  // Workaround for Windows file-locking antivirus/OS issues with
+  // webpack's filesystem pack cache. In development use an
+  // in-memory cache to avoid errors like:
+  // Error: ENOENT: no such file or directory, rename '.next/cache/webpack/.../0.pack.gz_' -> '.next/cache/webpack/.../0.pack.gz'
+  webpack: (config, { dev }) => {
+    try {
+      if (dev && config.cache) {
+        // Disable webpack persistent cache in development on Windows to avoid
+        // ENOENT rename errors coming from the pack file strategy. Using
+        // `false` satisfies webpack's schema (unlike setting `memory`) and
+        // prevents filesystem temp-file renames.
+        config.cache = false
+      }
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.warn('Could not modify webpack cache settings:', e)
+    }
+
+    return config
+  },
+
   // Disable static optimization for error pages
   staticPageGenerationTimeout: 1000,
 };

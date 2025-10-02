@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 
 interface CampaignReport {
   id: string
@@ -249,7 +250,6 @@ export default function ReportsPage() {
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-200/30 to-green-200/30 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-green-200/30 to-blue-200/30 rounded-full blur-3xl animate-pulse delay-1000"></div>
         </div>
-        
         <div className="text-center relative z-10">
           <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-green-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl animate-pulse">
             <svg className="animate-spin h-8 w-8 text-white" fill="none" viewBox="0 0 24 24">
@@ -275,6 +275,49 @@ export default function ReportsPage() {
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-green-200/20 to-blue-200/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-blue-100/10 to-green-100/10 rounded-full blur-3xl animate-pulse delay-500"></div>
       </div>
+  <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 fixed top-0 left-0 right-0 z-50 h-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+<div className="flex items-center group">
+            <Link href="/" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="Zapra Logo"
+    className="ml-3 h-8 object-contain"
+              />
+            </Link>
+
+            <div className="ml-4 px-3 py-1 bg-gray-50 rounded-full border border-gray-200 flex items-center gap-2 hidden sm:flex">
+              <span className="text-xs font-medium text-gray-600">Powered by</span>
+              <img
+                src="https://www.designdelivergrow.store/ilogo.png"
+                alt="Design Deliver Grow Logo"
+                className="w-5 h-5 object-contain"
+              />
+            </div>
+          </div>
+            <div className="flex items-center space-x-4">
+              <div className="text-sm text-gray-600">
+                Welcome, <span className="font-medium">{session?.user?.email}</span>
+              </div>
+              <Link href="/contact" className="block mt-1">
+                <div className="bg-gray-50 text-gray-700 p-2 rounded text-sm hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors duration-200 cursor-pointer">
+                  <div className="flex items-center">
+                    <span className="mr-2">📞</span>
+                    <span>Contact Support</span>
+                  </div>
+                </div>
+              </Link>
+              <Link
+                href="/dashboard"
+                className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-4 py-2 rounded-xl hover:from-gray-700 hover:to-gray-800 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl text-sm font-medium"
+              >
+                📊 View Dashboard
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         {/* Header */}

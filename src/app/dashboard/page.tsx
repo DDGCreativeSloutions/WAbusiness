@@ -299,21 +299,29 @@ export default function Dashboard() {
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-blue-100/10 to-green-100/10 rounded-full blur-3xl animate-pulse delay-500"></div>
       </div>
 
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 sticky top-0 z-40">
+  {/* Header (fixed) */}
+  <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 fixed top-0 left-0 right-0 z-50 h-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <div className="flex items-center group">
-              <Link href="/" className="flex items-center">
-                <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
-                  <span className="text-white font-bold text-lg">W</span>
-                </div>
-                <span className="ml-3 text-xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                  Zapra
-                </span>
-              </Link>
+<div className="flex items-center group">
+            <Link href="/" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="Zapra Logo"
+    className="ml-3 h-8 object-contain"
+              />
+            </Link>
+
+            <div className="ml-4 px-3 py-1 bg-gray-50 rounded-full border border-gray-200 flex items-center gap-2 hidden sm:flex">
+              <span className="text-xs font-medium text-gray-600">Powered by</span>
+              <img
+                src="https://www.designdelivergrow.store/ilogo.png"
+                alt="Design Deliver Grow Logo"
+                className="w-5 h-5 object-contain"
+              />
             </div>
-            <div className="flex items-center space-x-4">
+          </div>
+                      <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-600">
                 Welcome, <span className="font-medium">{session?.user?.email}</span>
               </div>
@@ -327,9 +335,62 @@ export default function Dashboard() {
           </div>
         </div>
       </header>
+  {/* Push page content below fixed header by adding top padding */}
+  <div className="flex pt-20">
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Fixed Sidebar beneath the header */}
+        <aside className="fixed left-0 top-20 bottom-0 w-56 bg-white border-r border-gray-200 shadow-sm overflow-auto">
+          <div className="p-3">
+            {/* Menu Header */}
+            <div className="bg-blue-100 border-l-4 border-blue-500 p-3 mb-3 rounded-r">
+              <h3 className="font-semibold text-blue-800 text-sm">
+                Zapra Menu
+              </h3>
+            </div>
+
+            {/* Navigation Menu */}
+            <nav className="space-y-1">
+              <Link href="/dashboard" className="block">
+                <div className="bg-gray-100 text-gray-700 p-2 rounded text-sm hover:bg-gray-200 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors duration-200 cursor-pointer">
+                  <div className="flex items-center">
+                    <span className="mr-2">📝</span>
+                    <span>Compose Zapra</span>
+                  </div>
+                </div>
+              </Link>
+
+              <Link href="/dashboard?mode=bulk" className="block mt-2">
+                <div className="bg-gray-100 text-gray-700 p-2 rounded text-sm hover:bg-gray-200 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors duration-200 cursor-pointer">
+                  <div className="flex items-center">
+                    <span className="mr-2">📝</span>
+                    <span>Compose Zapra Bulk</span>
+                  </div>
+                </div>
+              </Link>
+
+              {/* Divider */}
+              <div className="border-t border-gray-200 my-3"></div>
+
+              {/* Help & Information Section */}
+              <div className="mb-2">
+                <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 mb-2">
+                  Help
+                </h4>
+              </div>
+              <Link href="/contact" className="block mt-1">
+                <div className="bg-gray-50 text-gray-700 p-2 rounded text-sm hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors duration-200 cursor-pointer">
+                  <div className="flex items-center">
+                    <span className="mr-2">📞</span>
+                    <span>Contact Support</span>
+                  </div>
+                </div>
+              </Link>
+            </nav>
+          </div>
+        </aside>
+
+  {/* Main Content */}
+  <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 relative z-10 ml-56">
         {/* Page Title */}
         <div className="text-center mb-8 animate-fade-in-up">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">
@@ -1113,6 +1174,7 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+      </div>
       </div>
 
       {/* Custom Styles */}
