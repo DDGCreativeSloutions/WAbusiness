@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react"
 import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import * as XLSX from 'xlsx'
+import SignOut from "@/components/SignOut"
 
 interface Contact {
   name: string
@@ -331,6 +332,7 @@ export default function Dashboard() {
               >
                 📊 View Reports
               </Link>
+              <SignOut />
             </div>
           </div>
         </div>

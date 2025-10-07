@@ -1,8 +1,10 @@
 "use client"
 
+import { signOut } from "next-auth/react"
+
 export default function SignOut() {
   const handleSignOut = () => {
-    window.location.href = "/api/auth/signout"
+    signOut({ callbackUrl: "/auth/signin" })
   }
 
   return (
