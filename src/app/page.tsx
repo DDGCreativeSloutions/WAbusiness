@@ -248,16 +248,16 @@ export default function Home() {
         </div>
 
         {/* DDG Showcase Section */}
-        <div className="mt-32 bg-gradient-to-br from-purple-50/90 to-blue-50/90 backdrop-blur-sm shadow-2xl rounded-3xl p-12 border border-purple-200/50 animate-fade-in-up delay-800">
+        <div className="mt-32 bg-gradient-to-br from-purple-50/90 to-blue-50/90 backdrop-blur-sm shadow-2xl rounded-3xl p-6 md:p-12 border border-purple-200/50 animate-fade-in-up delay-800">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-6 shadow-xl">
+            <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl mb-6 shadow-xl mx-auto">
               <img
                 src="https://www.designdelivergrow.store/ilogo.png"
                 alt="Design Deliver Grow Logo"
-                className="w-20 h-20 object-contain"
+                className="w-16 h-16 object-contain"
               />
             </div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               Crafted by
               <a
                 href="https://www.designdelivergrow.store"
@@ -268,62 +268,64 @@ export default function Home() {
                 DesignDeliverGrow
               </a>
             </h2>
-            <div className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            <div className="text-lg md:text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
               <p className="mb-4">
                 Zapra is proudly developed and maintained by DesignDeliverGrow - where ideas transform into reality through innovative web solutions, strategic branding, and cutting-edge project development.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             <div className="text-center p-6 bg-white/60 rounded-2xl border border-purple-200/30">
-              <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <svg className="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9c-5 0-9-4-9-9s4-9 9-9" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Web Development</h3>
-              <p className="text-gray-600">Modern, scalable web solutions built with cutting-edge technology</p>
+              <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Web Development</h3>
+              <p className="text-gray-600 text-sm md:text-base">Modern, scalable web solutions built with cutting-edge technology</p>
             </div>
 
             <div className="text-center p-6 bg-white/60 rounded-2xl border border-purple-200/30">
-              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <svg className="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Project Guidance</h3>
-              <p className="text-gray-600">Expert guidance from concept to deployment and beyond</p>
+              <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Project Guidance</h3>
+              <p className="text-gray-600 text-sm md:text-base">Expert guidance from concept to deployment and beyond</p>
             </div>
 
             <div className="text-center p-6 bg-white/60 rounded-2xl border border-purple-200/30">
-              <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <svg className="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Skill Development</h3>
-              <p className="text-gray-600">Empowering teams with workshops and training programs</p>
+              <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Skill Development</h3>
+              <p className="text-gray-600 text-sm md:text-base">Empowering teams with workshops and training programs</p>
             </div>
           </div>
 
           <div className="text-center mt-10">
-            <div className="flex items-center justify-center mb-6">
-              <img
-                src="https://www.designdelivergrow.store/ilogo.png"
-                alt="Design Deliver Grow Logo"
-                className="w-6 h-6 object-contain mx-2"
-              /><span className="font-semibold text-gray-600 mr-2">Motto:</span>
-
-              <span className="text-gray-600">"From idea to impact — we design it, deliver it, and help it grow."</span>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mb-6">
+              <div className="flex items-center">
+                <img
+                  src="https://www.designdelivergrow.store/ilogo.png"
+                  alt="Design Deliver Grow Logo"
+                  className="w-6 h-6 object-contain"
+                />
+                <span className="font-semibold text-gray-600 ml-2">Motto:</span>
+              </div>
+              <span className="text-gray-600 text-sm md:text-base">"From idea to impact — we design it, deliver it, and help it grow."</span>
             </div>
             <a
               href="https://www.designdelivergrow.store"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-2xl hover:from-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+              className="inline-flex items-center px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-2xl hover:from-purple-700 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl text-sm md:text-base"
             >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
               Visit DesignDeliverGrow

@@ -59,9 +59,11 @@ export default function SiteFooter() {
         </div>
 
         <div className="border-t border-gray-700 mt-16 pt-10 text-center">
-          <div className="flex items-center justify-center">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-2">
             <p className="text-gray-400 text-lg">© 2025 Zapra. All rights reserved. | Developed & Maintained by</p>
-            <a href="https://www.designdelivergrow.store" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-400 hover:text-purple-300 transition-colors ml-1">DesignDeliverGrow</a>
+            <a href="https://www.designdelivergrow.store" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-400 hover:text-purple-300 transition-colors">
+              DesignDeliverGrow
+            </a>
           </div>
         </div>
       </div>

@@ -37,7 +37,7 @@ export default async function AdminLayout({
               </div>
             </div>
             <div className="flex items-center">
-              <span className="text-gray-700 mr-4">
+              <span className="text-gray-700 mr-4 hidden md:inline">
                 Admin: {session.user?.name}
               </span>
               <AdminSignOut />
