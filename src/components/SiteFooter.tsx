@@ -52,7 +52,7 @@ export default function SiteFooter() {
                 <a href="#" className="text-gray-300 hover:text-white transition-colors duration-300 hover:underline">Careers</a>
               </li>
               <li>
-                <Link href="/contact" className="text-gray-300 hover:text-white transition-colors duration-300 hover:underline">Contact</Link>
+                <Link href="/contact" className="text-gray-300 hover:text-white transition-colors duration-300 hover:underline">Contact:6309063641</Link>
               </li>
             </ul>
           </div>
