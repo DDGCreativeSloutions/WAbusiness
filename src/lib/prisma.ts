@@ -5,7 +5,8 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-// Check if we're using SQLite
+// Check if we're using Accelerate (production) or regular Prisma (development)
+const isAccelerate = process.env.DATABASE_URL?.includes('prisma-data.net')
 const isSQLite = process.env.DATABASE_URL?.startsWith('file:')
 
 // Create Prisma Client with optimized settings
@@ -16,6 +17,14 @@ export const prisma =
     log: process.env.NODE_ENV === 'production'
       ? ['error', 'warn']
       : ['query', 'error', 'warn', 'info'],
+    // Optimize for serverless environments when using Accelerate
+    ...(isAccelerate && {
+      datasources: {
+        db: {
+          url: process.env.DATABASE_URL,
+        },
+      },
+    }),
   })
 
 // In development, store Prisma Client on global object to prevent

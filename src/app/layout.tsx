@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: " Zapra- A Bulk WhatsAppMessaging Platform",
   description: "Send bulk WhatsApp messages with ease",
   icons: {
-    icon: '/icon.png'
+    icon: '/logo.png'
   }
 };
 
