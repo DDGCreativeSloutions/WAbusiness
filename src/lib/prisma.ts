@@ -9,21 +9,23 @@ const globalForPrisma = globalThis as unknown as {
 const isAccelerate = process.env.DATABASE_URL?.includes('prisma-data.net')
 const isSQLite = process.env.DATABASE_URL?.startsWith('file:')
 
-// Create Prisma Client with optimized settings
+// Create Prisma Client with optimized settings for serverless
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    // Logging configuration
+    // Logging configuration - minimal in production for better performance
     log: process.env.NODE_ENV === 'production'
-      ? ['error', 'warn']
+      ? ['error']
       : ['query', 'error', 'warn', 'info'],
-    // Optimize for serverless environments when using Accelerate
-    ...(isAccelerate && {
-      datasources: {
-        db: {
-          url: process.env.DATABASE_URL,
-        },
+    // Optimize for serverless environments
+    datasources: {
+      db: {
+        url: process.env.DATABASE_URL,
       },
+    },
+    // Connection pool settings for serverless
+    ...(process.env.NODE_ENV === 'production' && {
+      errorFormat: 'minimal',
     }),
   })
 

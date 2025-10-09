@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { hashPassword } from "@/lib/auth"
 
 // Force NextAuth to work in API routes
 export const dynamic = 'force-dynamic'
-import bcrypt from "bcryptjs"
 
 // GET /api/admin/users - Get all users (Admin only)
 export async function GET(request: NextRequest) {
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash(password, 12)
+    const hashedPassword = await hashPassword(password)
 
     // Create user
     const newUser = await prisma.user.create({

@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { hashPassword } from "@/lib/auth"
 
 // Force NextAuth to work in API routes
 export const dynamic = 'force-dynamic'
-import bcrypt from "bcryptjs"
 
 // PUT /api/admin/users/[id] - Update user (Admin only)
 export async function PUT(
@@ -58,7 +58,7 @@ export async function PUT(
           { status: 400 }
         )
       }
-      updateData.password = await bcrypt.hash(password, 12)
+      updateData.password = await hashPassword(password)
     }
 
     if (Object.keys(updateData).length === 0) {

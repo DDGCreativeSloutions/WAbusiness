@@ -1,7 +1,20 @@
 import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "./prisma"
-import bcrypt from "bcryptjs"
+
+// Use Node.js built-in crypto for better Vercel compatibility
+export async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const data = encoder.encode(password)
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function comparePassword(password: string, hashedPassword: string): Promise<boolean> {
+  const hashedInput = await hashPassword(password)
+  return hashedInput === hashedPassword
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -29,7 +42,7 @@ export const authOptions: NextAuthOptions = {
             throw new Error("No user found with this email")
           }
 
-          const isPasswordValid = await bcrypt.compare(
+          const isPasswordValid = await comparePassword(
             credentials.password,
             user.password
           )
@@ -57,6 +70,10 @@ export const authOptions: NextAuthOptions = {
     updateAge: 24 * 60 * 60, // 24 hours
   },
   secret: process.env.NEXTAUTH_SECRET,
+  // Set NEXTAUTH_URL for production
+  ...(process.env.VERCEL_URL && {
+    url: `https://${process.env.VERCEL_URL}`,
+  }),
   cookies: {
     sessionToken: {
       name: `next-auth.session-token`,
