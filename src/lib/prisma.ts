@@ -5,10 +5,10 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-// Check if we're using Prisma Accelerate
-const isPrismaAccelerate = process.env.DATABASE_URL?.includes('accelerate.prisma-data.net')
+// Check if we're using SQLite
+const isSQLite = process.env.DATABASE_URL?.startsWith('file:')
 
-// Create Prisma Client with optimized settings for both regular and Accelerate
+// Create Prisma Client with optimized settings
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
@@ -16,13 +16,6 @@ export const prisma =
     log: process.env.NODE_ENV === 'production'
       ? ['error', 'warn']
       : ['query', 'error', 'warn', 'info'],
-
-    // Use datasourceUrl for both regular and Accelerate (can't use both datasources and datasourceUrl)
-    datasourceUrl: isPrismaAccelerate
-      ? process.env.DATABASE_URL  // For Prisma Accelerate
-      : process.env.NODE_ENV === 'production'
-        ? process.env.DATABASE_URL + '?connect_timeout=10&pool_timeout=20&socket_timeout=45'  // Production optimizations
-        : process.env.DATABASE_URL,  // Development
   })
 
 // In development, store Prisma Client on global object to prevent
@@ -53,7 +46,7 @@ export const testDatabaseConnection = async () => {
     await prisma.$queryRaw`SELECT 1 as test`
 
     console.log('✅ Database connection successful')
-    console.log(`📍 Using: ${isPrismaAccelerate ? 'Prisma Accelerate' : 'Direct PostgreSQL'}`)
+    console.log(`📍 Using: ${isSQLite ? 'SQLite' : 'PostgreSQL'}`)
     return true
   } catch (error) {
     console.error('❌ Database connection failed:', error)
@@ -68,7 +61,7 @@ export const testDatabaseConnection = async () => {
 // Export connection info for debugging
 export const getConnectionInfo = () => {
   return {
-    isPrismaAccelerate,
+    isSQLite,
     databaseUrl: process.env.DATABASE_URL?.replace(/api_key=[^&]*/, 'api_key=***'),
     nodeEnv: process.env.NODE_ENV,
   }

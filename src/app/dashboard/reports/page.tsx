@@ -4,13 +4,14 @@ import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import * as XLSX from 'xlsx'
 
 interface CampaignReport {
   id: string
   name: string
   message: string
   mode: 'single' | 'bulk'
-  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SENT'
+  status: 'PENDING' | 'APPROVED' | 'SENT' | 'REJECTED'
   totalContacts: number
   successful: number
   createdAt: string
@@ -18,6 +19,20 @@ interface CampaignReport {
   phoneNumbers?: string[]
   hasMedia: boolean
   buttonTypes: string[]
+}
+
+// Add interface for unsubscribed users
+interface UnsubscribedUser {
+  id: string
+  phone: string
+  name: string
+  unsubscribedAt: string
+  submission: {
+    id: string
+    message: string
+    mode: string
+    createdAt: string
+  }
 }
 
 export default function ReportsPage() {
@@ -30,6 +45,11 @@ export default function ReportsPage() {
   const [showPreview, setShowPreview] = useState(false)
   const [previewCampaign, setPreviewCampaign] = useState<CampaignReport | null>(null)
   const [sessionChecked, setSessionChecked] = useState(false)
+  // Add states for unsubscribed users feature
+  const [showUnsubscribed, setShowUnsubscribed] = useState(false)
+  const [unsubscribedUsers, setUnsubscribedUsers] = useState<UnsubscribedUser[]>([])
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
+  const [unsubscribedLoading, setUnsubscribedLoading] = useState(false)
 
   useEffect(() => {
     console.log('Reports page - Session status:', session ? 'authenticated' : 'unauthenticated')
@@ -205,6 +225,82 @@ export default function ReportsPage() {
     }
   }
 
+  // Add function to fetch unsubscribed users for a campaign
+  const fetchUnsubscribedUsers = async (campaignId: string) => {
+    try {
+      setUnsubscribedLoading(true)
+      setSelectedCampaignId(campaignId)
+      
+      const response = await fetch(`/api/campaigns/${campaignId}/unsubscribed`, {
+        credentials: 'include'
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setUnsubscribedUsers(data.unsubscribedUsers || [])
+        setShowUnsubscribed(true)
+      } else {
+        const error = await response.json()
+        // Check if it's a 404 error (campaign not found) or other specific errors
+        if (response.status === 404) {
+          alert('❌ Campaign not found. It may not have been sent yet.')
+        } else if (response.status === 401) {
+          alert('❌ Unauthorized. Please make sure you are logged in.')
+        } else if (response.status === 403) {
+          alert('❌ Access denied. You may not have permission to view this campaign.')
+        } else {
+          alert('❌ ' + (error.error || 'Failed to fetch unsubscribed users. The campaign may not have been sent yet.'))
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching unsubscribed users:', error)
+      alert('❌ An error occurred while fetching unsubscribed users. Please try again later.')
+    } finally {
+      setUnsubscribedLoading(false)
+    }
+  }
+
+  // Add function to export unsubscribed users to CSV
+  const exportToCSV = (users: UnsubscribedUser[], campaignName: string) => {
+    // Create CSV content
+    let csvContent = "Name,Phone Number,Unsubscribed At\n"
+    
+    users.forEach(user => {
+      csvContent += `"${user.name}","${user.phone}","${new Date(user.unsubscribedAt).toLocaleString()}"\n`
+    })
+    
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.setAttribute('href', url)
+    link.setAttribute('download', `unsubscribed-users-${campaignName.replace(/\s+/g, '-')}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
+  // Add function to export unsubscribed users to Excel
+  const exportToExcel = (users: UnsubscribedUser[], campaignName: string) => {
+    // Prepare data for Excel
+    const data = users.map(user => ({
+      Name: user.name,
+      'Phone Number': user.phone,
+      'Unsubscribed At': new Date(user.unsubscribedAt).toLocaleString()
+    }))
+    
+    // Create worksheet
+    const worksheet = XLSX.utils.json_to_sheet(data)
+    
+    // Create workbook
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Unsubscribed Users')
+    
+    // Export to file
+    XLSX.writeFile(workbook, `unsubscribed-users-${campaignName.replace(/\s+/g, '-')}.xlsx`)
+  }
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'PENDING':
@@ -305,7 +401,7 @@ export default function ReportsPage() {
                   <div className="flex items-center">
                     <span className="mr-2">📞</span>
                     <span className="hidden md:inline">Contact Support</span>
-                    <span className="md:hidden">📞</span>
+                    <span className="md:hidden">Contact</span>
                   </div>
                 </div>
               </Link>
@@ -509,6 +605,25 @@ export default function ReportsPage() {
                     <span className="hidden md:inline">View Message</span>
                     <span className="md:hidden">View</span>
                   </button>
+                  {/* Add button to view unsubscribed users - Always show this button */}
+                  <button
+                    onClick={() => fetchUnsubscribedUsers(campaign.id)}
+                    disabled={unsubscribedLoading && selectedCampaignId === campaign.id}
+                    className="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-semibold py-2 px-3 rounded-2xl hover:from-red-600 hover:to-red-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center disabled:opacity-50"
+                  >
+                    {unsubscribedLoading && selectedCampaignId === campaign.id ? (
+                      <svg className="animate-spin h-3 w-3 mr-1 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                    ) : (
+                      <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                    )}
+                    <span className="hidden md:inline">Unsubscribed</span>
+                    <span className="md:hidden">🚫</span>
+                  </button>
                   {campaign.status === 'SENT' && (
                     <button
                       onClick={async () => {
@@ -651,7 +766,7 @@ export default function ReportsPage() {
                         )}
 
                         {previewCampaign.buttonTypes.includes('quick_reply') && (
-                          <button className="w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white text-sm py-3 px-4 rounded-2xl hover:from-gray-600 hover:to-gray-700 transition-all duration-300 shadow-lg font-medium">
+                          <button className="w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white text-sm py-3 px-4 rounded-2xl hover:from-gray-600 hover:to-gray-700 transition-colors duration-300 shadow-lg font-medium">
                             💬 Quick Reply
                           </button>
                         )}
@@ -682,6 +797,132 @@ export default function ReportsPage() {
                     className="px-6 py-3 text-sm font-medium text-gray-700 bg-white/80 border border-gray-200 rounded-2xl hover:bg-white transition-all duration-300"
                   >
                     Close Preview
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Unsubscribed Users Modal */}
+        {showUnsubscribed && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white/90 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-white/20 animate-fade-in-up">
+              <div className="flex justify-between items-center p-6 border-b border-gray-200/50">
+                <h3 className="text-xl font-bold text-gray-900">Unsubscribed Users</h3>
+                <button
+                  onClick={() => {
+                    setShowUnsubscribed(false)
+                    setUnsubscribedUsers([])
+                    setSelectedCampaignId(null)
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition-colors duration-300 p-2 hover:bg-gray-100 rounded-xl"
+                >
+                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div className="p-6">
+                {unsubscribedUsers.length > 0 ? (
+                  <>
+                    <div className="flex flex-wrap gap-3 mb-6">
+                      <button
+                        onClick={() => {
+                          const campaign = campaigns.find(c => c.id === selectedCampaignId)
+                          if (campaign) {
+                            exportToCSV(unsubscribedUsers, campaign.name)
+                          }
+                        }}
+                        className="flex items-center bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-2xl hover:from-green-600 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-medium text-sm"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export to CSV
+                      </button>
+                      <button
+                        onClick={() => {
+                          const campaign = campaigns.find(c => c.id === selectedCampaignId)
+                          if (campaign) {
+                            exportToExcel(unsubscribedUsers, campaign.name)
+                          }
+                        }}
+                        className="flex items-center bg-gradient-to-r from-blue-500 to-blue-600 text-white px-4 py-2 rounded-2xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-medium text-sm"
+                      >
+                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export to Excel
+                      </button>
+                    </div>
+
+                    <div className="bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-2xl overflow-hidden shadow-lg">
+                      <div className="overflow-x-auto">
+                        <table className="min-w-full">
+                          <thead className="bg-gradient-to-r from-red-50 to-red-100">
+                            <tr>
+                              <th className="px-6 py-3 text-left text-xs font-bold text-red-900 uppercase tracking-wider">
+                                Name
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-bold text-red-900 uppercase tracking-wider">
+                                Phone Number
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-bold text-red-900 uppercase tracking-wider">
+                                Unsubscribed At
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200/50">
+                            {unsubscribedUsers.map((user) => (
+                              <tr key={user.id} className="hover:bg-red-50/50 transition-colors duration-200">
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                  {user.name}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-mono">
+                                  {user.phone}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {new Date(user.unsubscribedAt).toLocaleString()}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 text-sm text-gray-600">
+                      Total unsubscribed users: {unsubscribedUsers.length}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-10">
+                    <div className="mx-auto mb-6">
+                      <div className="w-16 h-16 bg-gradient-to-r from-gray-200 to-gray-300 rounded-2xl flex items-center justify-center mx-auto shadow-xl">
+                        <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                      </div>
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">No Unsubscribed Users</h3>
+                    <p className="text-gray-600">
+                      No users have unsubscribed from this campaign yet.
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex justify-end pt-6 border-t border-gray-200/50 mt-6">
+                  <button
+                    onClick={() => {
+                      setShowUnsubscribed(false)
+                      setUnsubscribedUsers([])
+                      setSelectedCampaignId(null)
+                    }}
+                    className="px-6 py-3 text-sm font-medium text-gray-700 bg-white/80 border border-gray-200 rounded-2xl hover:bg-white transition-all duration-300"
+                  >
+                    Close
                   </button>
                 </div>
               </div>

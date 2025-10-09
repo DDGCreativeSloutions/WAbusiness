@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic'
 import * as XLSX from "xlsx"
 import { writeFile, mkdir } from "fs/promises"
 import path from "path"
+import { sendAdminNotification } from "@/lib/email"
 
 interface Contact {
   name: string
@@ -178,7 +179,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create submission for admin review
-    await prisma.submission.create({
+    const submission = await prisma.submission.create({
       data: {
         userId: session.user.id,
         campaignId: campaign.id,
@@ -194,8 +195,40 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    // Send email notification to admins
+    let emailSuccess = true;
+    let emailMessage = "";
+    try {
+      const emailResult = await sendAdminNotification(
+        campaignName,
+        session.user.name || session.user.email || 'Unknown User',
+        session.user.email || 'Unknown Email'
+      );
+      
+      if (!emailResult.success) {
+        emailSuccess = false;
+        // Properly handle the message/error properties with type checking
+        if ('message' in emailResult && emailResult.message) {
+          emailMessage = emailResult.message;
+        } else if ('error' in emailResult && emailResult.error) {
+          emailMessage = emailResult.error;
+        } else {
+          emailMessage = 'Unknown email error';
+        }
+        console.warn('Failed to send admin notification email:', emailMessage);
+      } else {
+        console.log('Admin notification email sent successfully');
+      }
+    } catch (emailError) {
+      emailSuccess = false;
+      emailMessage = emailError instanceof Error ? emailError.message : 'Unknown error occurred while sending email';
+      console.error('Failed to send admin notification email:', emailError);
+    }
+
     return NextResponse.json({
       message: "Campaign created successfully",
+      emailSuccess,
+      emailMessage: emailSuccess ? "" : `Note: ${emailMessage}. The campaign was still created successfully.`,
       campaignId: campaign.id,
       contactCount: contacts.length
     })

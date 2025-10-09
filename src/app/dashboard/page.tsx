@@ -806,6 +806,22 @@ export default function Dashboard() {
                     Your WhatsApp campaign has been processed successfully.
                   </p>
 
+                  {/* Approval Timing Message */}
+                  <div className="bg-yellow-50/80 backdrop-blur-sm border border-yellow-200 rounded-2xl p-4 mb-6">
+                    <div className="flex items-center">
+                      <svg className="w-5 h-5 mr-3 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <h4 className="font-bold text-yellow-800">Admin Approval Notice</h4>
+                        <p className="text-yellow-700 text-sm mt-1">
+                          Your campaign is awaiting admin approval. This process typically takes up to 1 hour. 
+                          You can wait and explore our platform or come back later to check the status.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Report Summary */}
                   <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl p-6 mb-8">
                     <h4 className="text-lg font-bold text-gray-900 mb-4">

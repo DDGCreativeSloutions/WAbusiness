@@ -11,6 +11,7 @@ A comprehensive platform for creating and managing bulk WhatsApp campaigns with 
 - **WhatsApp Integration**: Send bulk messages with URL and call buttons
 - **Role Management**: Separate user and admin roles
 - **Database**: SQLite with Prisma ORM
+- **Email Notifications**: Admin notifications when new campaigns are submitted
 
 ## Tech Stack
 
@@ -20,6 +21,7 @@ A comprehensive platform for creating and managing bulk WhatsApp campaigns with 
 - **Authentication**: NextAuth.js
 - **Database**: SQLite with Prisma
 - **File Processing**: XLSX library
+- **Email**: Nodemailer
 
 ## Setup Instructions
 
@@ -63,6 +65,20 @@ Create a `.env.local` file:
 ```env
 NEXTAUTH_SECRET=your-secret-key
 NEXTAUTH_URL=http://localhost:3000
+
+# Email Configuration (Optional but recommended)
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_SECURE=false
+EMAIL_USER=your-email@example.com
+EMAIL_PASS=your-email-password
+EMAIL_FROM=Zapra Notifications <notifications@yourdomain.com>
+
+# Admin Emails (comma-separated)
+ADMIN_EMAILS=admin1@yourdomain.com,admin2@yourdomain.com
+
+# Application URL
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
 ### 5. Run the Application
@@ -108,6 +124,39 @@ Download the sample file from the homepage or create your own with:
 - Second column: Phone (numbers only, minimum 10 digits)
 - Maximum 1000 contacts per file
 - Only .xlsx or .xls files accepted
+
+## Email Notifications
+
+When a user submits a campaign, admins will receive an email notification if email configuration is set up. The email includes:
+- Campaign name
+- User who submitted the campaign
+- Link to the admin panel for review
+
+To enable email notifications:
+1. Configure the email settings in your `.env.local` file
+2. Add admin email addresses to the `ADMIN_EMAILS` variable (comma-separated)
+
+### Gmail Configuration
+
+If you're using Gmail for email notifications, you'll need to set up an App Password:
+
+1. **Enable 2-Factor Authentication** on your Google account
+2. Go to your [Google Account settings](https://myaccount.google.com/)
+3. Navigate to Security → 2-Step Verification → App passwords
+4. Generate a new App password for "Mail"
+5. Use this App password as your `EMAIL_PASS` in the `.env` file
+
+**Important**: Never use your regular Gmail password in the `EMAIL_PASS` field when 2FA is enabled.
+
+Example Gmail configuration:
+```env
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_SECURE=false
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-16-character-app-password
+EMAIL_FROM=Zapra Notifications <your-email@gmail.com>
+```
 
 ## API Endpoints
 
@@ -177,6 +226,20 @@ NEXTAUTH_URL="https://your-production-domain.vercel.app"
 
 # Node Environment
 NODE_ENV="production"
+
+# Email Configuration (Optional but recommended)
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_SECURE=false
+EMAIL_USER=your-email@example.com
+EMAIL_PASS=your-email-password
+EMAIL_FROM=Zapra Notifications <notifications@yourdomain.com>
+
+# Admin Emails (comma-separated)
+ADMIN_EMAILS=admin1@yourdomain.com,admin2@yourdomain.com
+
+# Application URL
+NEXT_PUBLIC_APP_URL=https://your-production-domain.vercel.app
 ```
 
 **Important Notes:**

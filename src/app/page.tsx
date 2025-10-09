@@ -1,9 +1,14 @@
+"use client" // Add this to make it a Client Component
+
 import Link from "next/link"
 import React from "react"
 import SiteHeader from "@/components/SiteHeader"
 import SiteFooter from "@/components/SiteFooter"
+import { useSession } from "next-auth/react" // Add this import
 
 export default function Home() {
+  const { data: session } = useSession() // Add this to check if user is logged in
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative overflow-hidden">
       {/* Animated Background Elements */}
@@ -59,39 +64,84 @@ export default function Home() {
             </div>
           </div>
 
-          <h1 className="text-6xl font-extrabold text-gray-900 sm:text-7xl md:text-8xl leading-tight">
-            <span className="block animate-fade-in-up">Bulk WhatsApp</span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-600 animate-gradient-x animate-fade-in-up delay-200">
-              Messaging Platform
-            </span>
-          </h1>
+          {/* Conditional content based on login status */}
+          {session?.user ? (
+            // Content for logged-in users
+            <>
+              <h1 className="text-6xl font-extrabold text-gray-900 sm:text-7xl md:text-8xl leading-tight">
+                <span className="block animate-fade-in-up">Welcome Back,</span>
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-600 animate-gradient-x animate-fade-in-up delay-200">
+                  {session.user.email}
+                </span>
+              </h1>
 
-          <p className="mt-8 max-w-3xl mx-auto text-xl text-gray-600 sm:text-2xl md:mt-10 animate-fade-in-up delay-400 leading-relaxed">
-            Send personalized WhatsApp messages to thousands of contacts instantly.
-            Upload your list, compose your message, and reach your audience with ease.
-          </p>
+              <p className="mt-8 max-w-3xl mx-auto text-xl text-gray-600 sm:text-2xl md:mt-10 animate-fade-in-up delay-400 leading-relaxed">
+                Ready to send more WhatsApp messages? Continue managing your campaigns from your dashboard.
+              </p>
 
-          <div className="mt-12 max-w-md mx-auto sm:flex sm:justify-center md:mt-16 animate-fade-in-up delay-600">
-            <div className="rounded-2xl shadow-2xl">
-              <Link
-                href="/contact"
-                className="w-full flex items-center justify-center px-10 py-5 border border-transparent text-lg font-semibold rounded-2xl text-white bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl"
-              >
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                Contact
-              </Link>
-            </div>
-            <div className="mt-4 rounded-2xl shadow-lg sm:mt-0 sm:ml-4">
-              <Link
-                href="/auth/signin"
-                className="w-full flex items-center justify-center px-10 py-5 border border-gray-200 text-lg font-semibold rounded-2xl text-gray-700 bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:shadow-xl"
-              >
-                Sign In
-              </Link>
-            </div>
-          </div>
+              <div className="mt-12 max-w-md mx-auto sm:flex sm:justify-center md:mt-16 animate-fade-in-up delay-600">
+                <div className="rounded-2xl shadow-2xl">
+                  <Link
+                    href="/dashboard"
+                    className="w-full flex items-center justify-center px-10 py-5 border border-transparent text-lg font-semibold rounded-2xl text-white bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl"
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    Go to Dashboard
+                  </Link>
+                </div>
+                <div className="mt-4 rounded-2xl shadow-lg sm:mt-0 sm:ml-4">
+                  <Link
+                    href="/dashboard/reports"
+                    className="w-full flex items-center justify-center px-10 py-5 border border-gray-200 text-lg font-semibold rounded-2xl text-gray-700 bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:shadow-xl"
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    View Reports
+                  </Link>
+                </div>
+              </div>
+            </>
+          ) : (
+            // Content for non-logged-in users (original content)
+            <>
+              <h1 className="text-6xl font-extrabold text-gray-900 sm:text-7xl md:text-8xl leading-tight">
+                <span className="block animate-fade-in-up">Bulk WhatsApp</span>
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-600 animate-gradient-x animate-fade-in-up delay-200">
+                  Messaging Platform
+                </span>
+              </h1>
+
+              <p className="mt-8 max-w-3xl mx-auto text-xl text-gray-600 sm:text-2xl md:mt-10 animate-fade-in-up delay-400 leading-relaxed">
+                Send personalized WhatsApp messages to thousands of contacts instantly.
+                Upload your list, compose your message, and reach your audience with ease.
+              </p>
+
+              <div className="mt-12 max-w-md mx-auto sm:flex sm:justify-center md:mt-16 animate-fade-in-up delay-600">
+                <div className="rounded-2xl shadow-2xl">
+                  <Link
+                    href="/contact"
+                    className="w-full flex items-center justify-center px-10 py-5 border border-transparent text-lg font-semibold rounded-2xl text-white bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-300 transform hover:scale-105 shadow-2xl hover:shadow-3xl"
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Contact
+                  </Link>
+                </div>
+                <div className="mt-4 rounded-2xl shadow-lg sm:mt-0 sm:ml-4">
+                  <Link
+                    href="/auth/signin"
+                    className="w-full flex items-center justify-center px-10 py-5 border border-gray-200 text-lg font-semibold rounded-2xl text-gray-700 bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:shadow-xl"
+                  >
+                    Sign In
+                  </Link>
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Stats Section */}
           <div className="mt-20 grid grid-cols-1 gap-8 sm:grid-cols-3 animate-fade-in-up delay-800">
