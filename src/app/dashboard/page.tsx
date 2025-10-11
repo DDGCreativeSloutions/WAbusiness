@@ -7,6 +7,9 @@ import Link from "next/link"
 import * as XLSX from 'xlsx'
 import SignOut from "@/components/SignOut"
 
+// Force client-side rendering to avoid session context issues during build
+export const dynamic = 'force-dynamic'
+
 interface Contact {
   name: string
   phone: string

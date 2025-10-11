@@ -70,9 +70,13 @@ export const authOptions: NextAuthOptions = {
     updateAge: 24 * 60 * 60, // 24 hours
   },
   secret: process.env.NEXTAUTH_SECRET,
-  // Set NEXTAUTH_URL for production
+  // Automatically set NEXTAUTH_URL for production (Vercel)
   ...(process.env.VERCEL_URL && {
     url: `https://${process.env.VERCEL_URL}`,
+  }),
+  // Fallback for custom domain deployments
+  ...(process.env.NEXTAUTH_URL && !process.env.VERCEL_URL && {
+    url: process.env.NEXTAUTH_URL,
   }),
   cookies: {
     sessionToken: {

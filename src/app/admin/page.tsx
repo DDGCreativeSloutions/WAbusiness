@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 
+// Force client-side rendering to avoid session context issues during build
+export const dynamic = 'force-dynamic'
+
 interface Campaign {
   id: string
   name: string
@@ -1138,13 +1141,13 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="bg-gradient-to-r from-blue-100 to-blue-200 px-4 py-2 rounded-xl text-center">
-                            <span className="text-blue-800 font-bold text-lg">{user._count.campaigns}</span>
+                            <span className="text-blue-800 font-bold text-lg">{user._count?.campaigns || 0}</span>
                             <div className="text-blue-700 text-xs">campaigns</div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="bg-gradient-to-r from-green-100 to-green-200 px-4 py-2 rounded-xl text-center">
-                            <span className="text-green-800 font-bold text-lg">{user._count.submissions}</span>
+                            <span className="text-green-800 font-bold text-lg">{user._count?.submissions || 0}</span>
                             <div className="text-green-700 text-xs">submissions</div>
                           </div>
                         </td>

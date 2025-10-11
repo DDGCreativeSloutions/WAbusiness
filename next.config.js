@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Basic configuration to avoid build issues
+  // Production-ready configuration
   output: 'standalone',
   swcMinify: true,
 
@@ -38,41 +38,49 @@ const nextConfig = {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL,
   },
 
-  // Disable problematic features
+  // Disable problematic features for production stability
   experimental: {
-    // Disable features that might cause critters dependency issues
     optimizeCss: false,
-    // webVitalsAttribution removed to avoid Next.js warning
+    serverComponentsExternalPackages: ['@prisma/client', 'prisma'],
   },
 
-  // Force dynamic rendering for problematic pages
+  // Force dynamic rendering for all pages to avoid session context issues
   generateBuildId: async () => {
     return 'build-' + Date.now()
   },
 
-  // Workaround for Windows file-locking antivirus/OS issues with
-  // webpack's filesystem pack cache. In development use an
-  // in-memory cache to avoid errors like:
-  // Error: ENOENT: no such file or directory, rename '.next/cache/webpack/.../0.pack.gz_' -> '.next/cache/webpack/.../0.pack.gz'
+  // Disable static page generation completely
+  staticPageGenerationTimeout: 1000,
+
+  // Disable static optimization for problematic pages
+  onDemandEntries: {
+    maxInactiveAge: 25 * 1000,
+    pagesBufferLength: 2,
+  },
+
+  // Force all pages to be dynamic
+  generateEtags: false,
+
+  // Force all pages to be dynamic - completely disable static generation
+
+
+
+
+
+
+
+  // Workaround for Windows file-locking issues
   webpack: (config, { dev }) => {
     try {
       if (dev && config.cache) {
-        // Disable webpack persistent cache in development on Windows to avoid
-        // ENOENT rename errors coming from the pack file strategy. Using
-        // `false` satisfies webpack's schema (unlike setting `memory`) and
-        // prevents filesystem temp-file renames.
         config.cache = false
       }
     } catch (e) {
-      // eslint-disable-next-line no-console
       console.warn('Could not modify webpack cache settings:', e)
     }
 
     return config
   },
-
-  // Disable static optimization for error pages
-  staticPageGenerationTimeout: 1000,
 };
 
 module.exports = nextConfig;

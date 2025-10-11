@@ -5,6 +5,9 @@ import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 
+// Force client-side rendering to avoid session context issues during build
+export const dynamic = 'force-dynamic'
+
 export default function SignupPage() {
   const [formData, setFormData] = useState({
     name: "",

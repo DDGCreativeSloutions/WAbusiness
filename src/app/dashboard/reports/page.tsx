@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import * as XLSX from 'xlsx'
 
+// Force client-side rendering to avoid session context issues during build
+export const dynamic = 'force-dynamic'
+
 interface CampaignReport {
   id: string
   name: string

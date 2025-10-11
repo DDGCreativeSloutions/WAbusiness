@@ -6,8 +6,29 @@ import SiteHeader from "@/components/SiteHeader"
 import SiteFooter from "@/components/SiteFooter"
 import { useSession } from "next-auth/react" // Add this import
 
+// Force client-side rendering to avoid session context issues during build
+export const dynamic = 'force-dynamic'
+
 export default function Home() {
+  // Handle server-side rendering where session context might not be available
   const { data: session } = useSession() // Add this to check if user is logged in
+
+  // Handle case where session context is not available during SSR
+  if (typeof window === 'undefined' && !session) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative overflow-hidden">
+        <SiteHeader />
+        <div className="max-w-7xl mx-auto py-20 px-4 sm:px-6 lg:py-32 lg:px-8 relative">
+          <div className="text-center">
+            <h1 className="text-6xl font-extrabold text-gray-900 sm:text-7xl md:text-8xl leading-tight">
+              <span className="block">Loading...</span>
+            </h1>
+          </div>
+        </div>
+        <SiteFooter />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 relative overflow-hidden">
